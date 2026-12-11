@@ -31,19 +31,23 @@ const light = document.querySelector(".switch-aud"),
 
 //  readMsg() displays the paras in each scene successively. It takes an array of the para elements as input.
 
+const msFor = (el) =>
+  Math.max(5000, 3000 + el.textContent.trim().split(/\s+/).length * 600);
+
 const readMsg = (text) => {
-  for (let i = 0; i < text.length; i++) {
-    // this loop goes through all the text msg paras
+  let delay = 0;
+  text.forEach((el, i) => {
+    const ms = msFor(el);
     setTimeout(() => {
-      // A timeout of 5s ia applied to all text elements so that appear successively one after the other
-      text[i].classList.add("read"); // this adds a fadeIn-fadeOut animation to elements
+      el.style.animationDuration = `${ms}ms`;
+      el.classList.add("read");
       if (i === text.length - 1) {
-        // this ensures that the button appears only after the last text is displayed.
         button.style.display = "inline-block";
         CTAtext.style.display = "block";
       }
-    }, 5000 * i);
-  }
+    }, delay);
+    delay += ms;
+  });
 };
 
 // transition() is animation for change from one scene to another. It takes the current scene div element as input.
