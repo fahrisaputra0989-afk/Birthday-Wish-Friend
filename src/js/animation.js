@@ -112,6 +112,8 @@ export const animate = function () {
           */
 
       door.play();
+      haunt.pause();         // tambah
+      haunt.currentTime = 0; // tambah
       transition(hallway);
       CTAtext.innerHTML = "Click the Gift";
       setTimeout(function () {
