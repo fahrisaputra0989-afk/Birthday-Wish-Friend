@@ -134,50 +134,105 @@ export const animate = function () {
       giftroom.style.display = "none";
       transition(flash);
 
-      music.loop = true;
-      music.play();
+            // === TIUP LILIN ===
+      const velas = document.querySelector(".velas"),
+        cardPic = document.querySelector(".img-back"),
+        hint = document.querySelector(".tiup-hint");
 
-      if (!msg || !msg.textContent.trim()) {
-        frames[0].style.display = "flex";
+      let ready = false, // baru boleh deteksi tiupan setelah kartu muncul
+        done = false,
+        stream,
+        audioCtx,
+        rafId;
+
+      const stopMic = () => {
+        cancelAnimationFrame(rafId);
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        if (audioCtx) audioCtx.close();
+      };
+
+      const showWishes = () => {
+        if (done) return;
+        done = true;
+        stopMic();
+        hint.style.display = "none";
+        velas.classList.add("padam"); // api lilin padam
+
+        music.loop = true;
+        music.play();
+
+        // kartu memudar setelah api padam
         setTimeout(() => {
-          frames[0].classList.add("appear");
-          frames[0].style.opacity = "1";
+          frames[0].classList.remove("appear");
+          frames[0].classList.add("fade-in");
+          frames[0].style.opacity = "0";
         }, 1500);
-        return;
-      }
 
-      //This value is stored in the --readTime css variable of root element and is calculated dynamically at build time.
-      const readTime =
-        parseInt(
-          getComputedStyle(document.documentElement).getPropertyValue(
-            "--readTime"
-          )
-        ) + 5;
+        // ucapan muncul per paragraf, lalu menetap
+        setTimeout(() => {
+          frames[0].style.display = "none";
+          frames[1].style.display = "flex";
+          frames[1].classList.add("appear");
+          frames[1].style.opacity = "1";
+          msg.querySelectorAll("p").forEach((p, i) => {
+            setTimeout(() => p.classList.add("muncul"), 800 + i * 2500);
+          });
+        }, 3700);
+      };
 
-      frames[1].style.display = "flex";
+      const listenBlow = async () => {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+            },
+          });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          audioCtx.createMediaStreamSource(stream).connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          let loud = 0;
+
+          const check = () => {
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            const volume = Math.sqrt(sum / data.length); // 0 sampai 1
+            loud = volume > 0.12 ? loud + 1 : 0; // 0.12 = batas kekerasan tiupan
+            if (ready && loud > 8) return showWishes();
+            rafId = requestAnimationFrame(check);
+          };
+          check();
+        } catch (e) {
+          // mic ditolak / tidak ada: pakai ketuk kue saja
+        }
+      };
+
+      // cadangan: ketuk kue untuk memadamkan lilin
+      cardPic.addEventListener("click", () => {
+        if (ready) showWishes();
+      });
+
+      frames[0].style.display = "flex";
+      listenBlow();
 
       setTimeout(() => {
-        frames[1].classList.add("appear");
-        frames[1].style.opacity = "1";
-        msg.classList.add("move-up");
+        frames[0].classList.add("appear");
+        frames[0].style.opacity = "1";
+        hint.style.display = "block";
+        ready = true;
       }, 1500);
 
       setTimeout(() => {
-        msg.style.transform = "translateY(-100%)";
         flash.style.display = "none";
-      }, 5000);
-
-      setTimeout(() => {
-        msgWindow.classList.add("fade-in");
-        msgWindow.style.opacity = "0";
-      }, readTime * 1000);
-
-      setTimeout(() => {
-        frames[1].style.display = "none";
-        frames[0].style.display = "flex";
-        frames[0].classList.add("appear");
-        frames[0].style.opacity = "1";
-      }, (readTime + 3) * 1000);
+      }, 2000);
     }
   });
 };
