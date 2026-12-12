@@ -137,7 +137,7 @@ export const animate = function () {
       music.loop = true;
       music.play();
 
-      if (!process.env.SCROLL_MSG) {
+      if (!msg || !msg.textContent.trim()) {
         frames[0].style.display = "flex";
         setTimeout(() => {
           frames[0].classList.add("appear");
