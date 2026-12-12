@@ -133,6 +133,9 @@ export const animate = function () {
       blast.play();
       giftroom.style.display = "none";
       transition(flash);
+      music.loop = true;
+      music.volume = 0.4; // pelan dulu selama menunggu tiup lilin
+      music.play();
 
             // === TIUP LILIN ===
       const velas = document.querySelector(".velas"),
@@ -158,8 +161,7 @@ export const animate = function () {
         hint.style.display = "none";
         velas.classList.add("padam"); // api lilin padam
 
-        music.loop = true;
-        music.play();
+        music.volume = 1; // setelah lilin padam, lagu jadi penuh
 
         // kartu memudar setelah api padam
         setTimeout(() => {
@@ -184,7 +186,7 @@ export const animate = function () {
         try {
           stream = await navigator.mediaDevices.getUserMedia({
             audio: {
-              echoCancellation: false,
+              echoCancellation: true,
               noiseSuppression: false,
               autoGainControl: false,
             },
