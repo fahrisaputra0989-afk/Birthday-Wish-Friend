@@ -134,7 +134,7 @@ export const animate = function () {
       giftroom.style.display = "none";
       transition(flash);
       music.loop = true;
-      music.volume = 0.4; // pelan dulu selama menunggu tiup lilin
+      music.volume = 0.3; // pelan dulu selama menunggu tiup lilin
       music.play();
 
             // === TIUP LILIN ===
