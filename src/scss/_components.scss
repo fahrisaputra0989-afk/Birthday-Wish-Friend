@@ -354,3 +354,70 @@
     transform: translateY(0);
   }
 }
+// TIUP LILIN
+
+.velas.padam .fuego {
+  display: none;
+}
+
+.tiup-hint {
+  display: none;
+  position: fixed;
+  left: 0;
+  bottom: 6%;
+  width: 100%;
+  z-index: 10;
+  text-align: center;
+  font-size: 2.4rem;
+  animation: hint-pulse 1.4s ease-in-out infinite alternate;
+
+  small {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 1.6rem;
+    opacity: 0.8;
+  }
+}
+
+@keyframes hint-pulse {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// UCAPAN: muncul per paragraf lalu menetap
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.frame2 .scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.frame2 .text {
+  position: static;
+  transform: none;
+}
+
+.frame2 .text p {
+  opacity: 0;
+  margin-bottom: 2rem;
+}
+
+.frame2 .text p.muncul {
+  animation: muncul 1.8s ease-out forwards;
+}
